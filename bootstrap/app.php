@@ -3,6 +3,10 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\TenantManager;
+use App\Http\Middleware\UnboxInertiaForMobile;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+use Illuminate\Auth\Middleware\Authenticate;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,14 +15,22 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
+    ->withMiddleware(function (Middleware $middleware) {
+        
+        // 1. Define aliases so you can use them easily inside your route files
+        $middleware->alias([
+            'tenant.bootstrap' => TenantManager::class,
+            'unbox.mobile'     => UnboxInertiaForMobile::class,
         ]);
 
-        //
+        // 2. DEFINE PIPELINE PRIORITY (Solves the Sanctum Multi-Database Trap)
+        $middleware->priority([
+            TenantManager::class,                        // First: Switch DB connections dynamically
+            EnsureFrontendRequestsAreStateful::class,   // Second: Handle browser states
+            Authenticate::class,                         // Third: Look up Sanctum authentication tokens
+        ]);
+
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
+    ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();
