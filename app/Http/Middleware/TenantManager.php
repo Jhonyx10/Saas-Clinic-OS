@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
+use Inertia\Inertia; // FIX: Added missing import for the Inertia facade
 use Symfony\Component\HttpFoundation\Response;
 
 class TenantManager
@@ -16,14 +17,18 @@ class TenantManager
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $host = $request->getHost(); // Returns just the domain, no port
+        $host = $request->getHost(); // e.g., 'mhc.clinicos.test' or 'clinicos.test'
         $hostParts = explode('.', $host);
 
-        // Standard landlord check
-        if (count($hostParts) < 2 || $hostParts[0] === 'localhost' || $hostParts[0] === 'www') {
+        // 1. FIX: Determine if we are on the central system domain or a child workspace
+        $landlordDomains = ['.localhost', 'clinicos.test', 'www.clinicos.test', '127.0.0.1'];
+        
+        if (in_array($host, $landlordDomains)) {
             return $next($request);
         }
 
+
+        // Extract the explicit workspace prefix string safely
         $subdomain = $hostParts[0];
 
         // Query the central landlord database to find this clinical workspace
@@ -31,6 +36,19 @@ class TenantManager
 
         if (!$tenant) {
             abort(404, 'Medical workspace not found or has been suspended.');
+        }
+
+        // 2. Subscription Guard Check
+        $subscription = DB::connection('landlord')
+            ->table('subscriptions')
+            ->where('tenant_id', $tenant->id)
+            ->first();
+
+        if ($subscription && in_array($subscription->status, ['past_due', 'suspended'])) {
+            // If they have billing issues, redirect them to a central lock page
+            return Inertia::render('Errors/SubscriptionExpired', [
+                'tenantName' => $tenant->name
+            ]);
         }
 
         // Dynamically reconfigure the generic 'tenant' connection profile template

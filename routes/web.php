@@ -10,10 +10,20 @@ use Inertia\Inertia;
 // 1. LANDLORD CENTRAL HUB ROUTES (Accessible ONLY on http://localhost:8000)
 // =========================================================================
 Route::domain('localhost')->group(function () {
+    Route::get('/', function() {
+        return Inertia::render('Landlord/Welcome');
+    })->name('landlord.home');
 
     // The SaaS enterprise signup engine (Creating new clinic instances)
-    Route::get('/register-company', [TenantRegisterController::class, 'create'])->name('tenant.register');
-    Route::post('/register-company', [TenantRegisterController::class, 'store']);
+    Route::get('/register-company', function () {
+    return Inertia::render('Auth/RegisterTenant');
+})->name('register-company');
+
+Route::post('/register-company', [TenantRegisterController::class, 'storeRegistrationSession']);
+
+Route::get('/register/select-plan', [TenantRegisterController::class, 'showPlanSelection'])->name('register.plans');
+Route::post('/register/select-plan', [TenantRegisterController::class, 'completeProvisioning']);
+Route::get('/register/cancel', [TenantRegisterController::class, 'cancelRegistration'])->name('register.cancel');
 });
 
 
@@ -25,8 +35,11 @@ Route::middleware(['tenant.bootstrap'])->group(function () {
     // Dynamic Clinic Workspace Root (e.g., http://metro-health.localhost:8000/)
     // This serves as the localized landing or login portal entry point
     Route::get('/', function () {
-        return redirect()->route('login');
-    });
+        $tenant = app('currentTenant');
+        return Inertia::render('Tenant/Welcome', [
+            'tenantName' => $tenant->name
+        ]);
+    })->name('tenant.home');
 
     // Load ALL default Breeze routes (Login, Logout, Clinic Staff Registration, etc.)
     // Wrapping it here means Breeze now automatically targets the active Tenant Database!

@@ -23,10 +23,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'unbox.mobile'     => UnboxInertiaForMobile::class,
         ]);
 
+        // FIX: Explicitly register Sanctum's state tracker to run on all web requests
+        $middleware->web(prepend: [
+            EnsureFrontendRequestsAreStateful::class,
+        ], append: [
+            \App\Http\Middleware\HandleInertiaRequests::class,
+        ]);
+
         // 2. DEFINE PIPELINE PRIORITY (Solves the Sanctum Multi-Database Trap)
         $middleware->priority([
             TenantManager::class,                        // First: Switch DB connections dynamically
-            EnsureFrontendRequestsAreStateful::class,   // Second: Handle browser states
+            EnsureFrontendRequestsAreStateful::class,    // Second: Handle browser states
             Authenticate::class,                         // Third: Look up Sanctum authentication tokens
         ]);
 
