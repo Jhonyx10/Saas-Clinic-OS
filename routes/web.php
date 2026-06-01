@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\TenantRegisterController;
+use App\Http\Controllers\Landlord\SuperadminController;
+use App\Http\Controllers\Landlord\LandlordAuthController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -10,30 +12,48 @@ use Inertia\Inertia;
 // 1. LANDLORD CENTRAL HUB ROUTES (Accessible ONLY on http://localhost:8000)
 // =========================================================================
 Route::domain('localhost')->group(function () {
+    
     Route::get('/', function() {
         return Inertia::render('Landlord/Welcome');
     })->name('landlord.home');
 
     // The SaaS enterprise signup engine (Creating new clinic instances)
     Route::get('/register-company', function () {
-    return Inertia::render('Auth/RegisterTenant');
-})->name('register-company');
+        return Inertia::render('Auth/RegisterTenant');
+    })->name('register-company');
 
-Route::post('/register-company', [TenantRegisterController::class, 'storeRegistrationSession']);
+    Route::post('/register-company', [TenantRegisterController::class, 'storeRegistrationSession']);
+    Route::get('/register/select-plan', [TenantRegisterController::class, 'showPlanSelection'])->name('register.plans');
+    Route::post('/register/select-plan', [TenantRegisterController::class, 'completeProvisioning']);
+    Route::get('/register/cancel', [TenantRegisterController::class, 'cancelRegistration'])->name('register.cancel');
 
-Route::get('/register/select-plan', [TenantRegisterController::class, 'showPlanSelection'])->name('register.plans');
-Route::post('/register/select-plan', [TenantRegisterController::class, 'completeProvisioning']);
-Route::get('/register/cancel', [TenantRegisterController::class, 'cancelRegistration'])->name('register.cancel');
+    // Superadmin Auth Login Routes (Create a LandlordLoginController to handle these)
+   Route::middleware('guest:landlord')->group(function () {
+        Route::get('/hq-login', [LandlordAuthController::class, 'showLogin'])->name('landlord.login');
+        Route::post('/hq-login', [LandlordAuthController::class, 'login']);
+    });
+
+    // Handle session destruction safely
+    Route::post('/hq-logout', [LandlordAuthController::class, 'logout'])->name('landlord.logout');
+
+    // SECURED Landlord Management Panel
+    Route::middleware(['auth:landlord'])->prefix('hq-admin')->group(function () {
+        Route::get('/dashboard', [SuperadminController::class, 'dashboard'])->name('landlord.dashboard');
+        Route::get('/tenants', [SuperadminController::class, 'tenants'])->name('landlord.tenants');
+        Route::get('/plans', [SuperadminController::class, 'plans'])->name('landlord.plans');
+        Route::post('/plans', [SuperadminController::class, 'storePlan'])->name('landlord.plans.store');
+    });
+    
 });
 
 
 // =========================================================================
 // 2. TENANT ISOLATED ROUTES (Accessible ONLY via clinic subdomains)
 // =========================================================================
-Route::middleware(['tenant.bootstrap'])->group(function () {
+// We use a wildcard domain parameter {tenant} to completely isolate these from 'localhost'
+Route::domain('{tenant}.localhost')->middleware(['tenant.bootstrap'])->group(function () {
 
     // Dynamic Clinic Workspace Root (e.g., http://metro-health.localhost:8000/)
-    // This serves as the localized landing or login portal entry point
     Route::get('/', function () {
         $tenant = app('currentTenant');
         return Inertia::render('Tenant/Welcome', [
@@ -41,8 +61,7 @@ Route::middleware(['tenant.bootstrap'])->group(function () {
         ]);
     })->name('tenant.home');
 
-    // Load ALL default Breeze routes (Login, Logout, Clinic Staff Registration, etc.)
-    // Wrapping it here means Breeze now automatically targets the active Tenant Database!
+    // Load ALL default Breeze routes targeting the localized Tenant Database
     require __DIR__.'/auth.php';
 
     // Secured Clinic App Interface Dashboard

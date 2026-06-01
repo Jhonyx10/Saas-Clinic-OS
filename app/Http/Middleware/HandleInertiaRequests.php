@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -29,10 +30,14 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $hasTenant = app()->bound('currentTenant');
+
         return [
             ...parent::share($request),
             'auth' => fn () => [
                 'user' => $request->user(),
+                'canRegister' => $hasTenant ? Route::has('register') : false,
+                'canLogin' => $hasTenant ? Route::has('login') : false,
             ],
             'flash' => [
                 'message' => $request->session()->get('flash.message'),

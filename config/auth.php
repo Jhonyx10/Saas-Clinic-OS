@@ -1,6 +1,7 @@
 <?php
 
-use App\Models\User;
+use App\Models\Landlord\LandLordUser;
+use App\Models\Tenant\User;
 
 return [
 
@@ -42,6 +43,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'landlord' => [
+            'driver' => 'session',
+            'provider' => 'landlord_users',
+        ],
     ],
 
     /*
@@ -66,7 +71,10 @@ return [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
         ],
-
+        'landlord_users' => [
+            'driver' => 'eloquent',
+            'model' => LandLordUser::class,
+        ],
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',

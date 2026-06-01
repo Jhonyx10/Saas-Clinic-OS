@@ -13,7 +13,7 @@ export default function Welcome() {
                         ClinicOS
                     </div>
                     <div className="flex items-center gap-8">
-                        <Link href={route('login')} className="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                        <Link href={route('landlord.login')} className="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                             Log in
                         </Link>
                         <Link href={route('register-company')} className="px-5 py-2 text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 rounded-lg shadow-sm transition-all focus:ring-2 focus:ring-slate-900 dark:focus:ring-white focus:ring-offset-2 dark:focus:ring-offset-slate-950">

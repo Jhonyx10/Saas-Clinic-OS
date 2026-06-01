@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
-use App\Models\Tenant;
-use App\Models\Plan;
-use App\Models\Subscription;
+use App\Models\Landlord\Tenant;
+use App\Models\Landlord\Plan;
+use App\Models\Landlord\Subscription;
 use Inertia\Inertia;
 
 class TenantRegisterController extends Controller

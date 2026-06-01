@@ -37,6 +37,19 @@ return Application::configure(basePath: dirname(__DIR__))
             Authenticate::class,                         // Third: Look up Sanctum authentication tokens
         ]);
 
+        // 3. DEFINE REDIRECTION LOGIC (Handle Landlord vs Tenant Login Paths)
+        $middleware->redirectTo(
+            guests: function ($request) {
+                // If the user hits a 'localhost' route (Landlord), send them to HQ Login
+                if ($request->getHost() === 'localhost') {
+                    return '/hq-login';
+                }
+                
+                // For all other subdomains, send them to the Tenant Login
+                return '/login';
+            }
+        );
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

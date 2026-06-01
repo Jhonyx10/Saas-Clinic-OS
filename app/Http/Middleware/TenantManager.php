@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use App\Models\Tenant;
+use App\Models\Landlord\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
@@ -65,6 +65,9 @@ class TenantManager
 
         // Bind the tenant record into the service container for easy app-wide access
         app()->instance('currentTenant', $tenant);
+
+        // Inject the current tenant's subdomain into Laravel's URL defaults to automatically satisfy {tenant} route parameters
+        \Illuminate\Support\Facades\URL::defaults(['tenant' => $tenant->subdomain]);
 
         return $next($request);
     }

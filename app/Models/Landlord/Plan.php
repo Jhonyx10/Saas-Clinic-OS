@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Landlord;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Plan extends Model
 {
@@ -19,10 +20,8 @@ class Plan extends Model
         'has_realtime_chat',
     ];
 
-    protected $appends = ['price_monthly'];
-
-    public function getPriceMonthlyAttribute()
+    public function subscriptions(): HasMany
     {
-        return $this->attributes['price'] ?? 0;
+        return $this->hasMany(Subscription::class);
     }
 }
