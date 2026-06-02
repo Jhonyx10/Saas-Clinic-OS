@@ -4,6 +4,12 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\TenantRegisterController;
 use App\Http\Controllers\Landlord\SuperadminController;
 use App\Http\Controllers\Landlord\LandlordAuthController;
+use App\Http\Controllers\Tenant\DashboardController;
+use App\Http\Controllers\Tenant\StaffController;
+use App\Http\Controllers\Tenant\PatientsController;
+use App\Http\Controllers\Tenant\AppointmentController;
+use App\Http\Controllers\Tenant\BillingController;
+use App\Http\Controllers\Tenant\ChatController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -65,10 +71,12 @@ Route::domain('{tenant}.localhost')->middleware(['tenant.bootstrap'])->group(fun
     require __DIR__.'/auth.php';
 
     // Secured Clinic App Interface Dashboard
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->middleware(['auth', 'verified'])->name('dashboard');
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+    Route::get('/staff', [StaffController::class, 'index'])->middleware(['auth', 'verified'])->name('staff');
+    Route::get('/patients', [PatientsController::class, 'index'])->middleware(['auth', 'verified'])->name('patients');
+    Route::get('/appointment', [AppointmentController::class, 'index'])->middleware(['auth', 'verified'])->name('appointment');
+    Route::get('/billing', [BillingController::class, 'index'])->middleware(['auth', 'verified'])->name('billing');
+    Route::get('/chat', [ChatController::class, 'index'])->middleware(['auth', 'verified'])->name('chat');
     // Clinic Staff User Profile Controls
     Route::middleware('auth')->group(function () {
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -9,6 +9,7 @@ export default {
         './resources/views/**/*.blade.php',
         './resources/js/**/*.tsx',
     ],
+    darkMode: 'class',
 
     theme: {
         extend: {

@@ -94,15 +94,23 @@ export default function Login({
                     {canResetPassword && (
                         <Link
                             href={route('password.request')}
-                            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                            className="text-sm font-bold text-gray-500 hover:text-gray-900 transition-colors"
                         >
                             Forgot your password?
                         </Link>
                     )}
 
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
+                    <div className="flex flex-col items-end gap-3 ms-4">
+                        <Link
+                            href={route('register')}
+                            className="text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors"
+                        >
+                            Create a new account
+                        </Link>
+                        <PrimaryButton disabled={processing} isLoading={processing}>
+                            Log in
+                        </PrimaryButton>
+                    </div>
                 </div>
             </form>
         </GuestLayout>
